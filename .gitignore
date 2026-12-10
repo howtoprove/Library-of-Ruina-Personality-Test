@@ -1,0 +1,26 @@
+# 项目工作记录与本地记忆（非交付内容）
+.workbuddy/
+
+# 系统生成文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.swp
+.lor_*
+.check_*
+.find_*
+.v_*
+.verify_*
+.portraits/
+.fixed_portraits/
+.probe*
+.img_map.json
+.portrait_map.json
+
+# 编辑器与 IDE
+.vscode/
+.idea/

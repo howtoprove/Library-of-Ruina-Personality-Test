@@ -417,7 +417,7 @@ h1{
   <!-- 角色图鉴：单个角色详情 -->
   <section id="detailview" class="screen">
     <div class="tagview-head">
-      <button class="btn ghost" id="detailBack">← 返回</button>
+      <button class="btn ghost" id="detailBack">← 返回标签图鉴</button>
       <div class="tagview-title">角色图鉴</div>
     </div>
     <div class="card detail-card">
@@ -892,7 +892,6 @@ document.addEventListener("keydown",e=>{
 });
 document.getElementById("againBtn").onclick = ()=>{
   answers = new Array(QUESTIONS.length).fill(null); cur=0; save();
-  viewStack.length = 0;
   show("cover");
 };
 document.getElementById("printBtn").onclick = ()=>window.print();
@@ -1011,29 +1010,17 @@ function renderReport(){
 function esc(s){
   return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-/* 图鉴导航历史栈：进入子视图压入来源，返回时逐层弹出，杜绝两页循环 */
-const viewStack = [];
-function currentView(){
-  const s = document.querySelector(".screen.active");
-  return s ? s.id : "report";
-}
-function backText(origin){
-  const names = {report:"报告", cover:"封面", tagview:"标签图鉴", detailview:"角色图鉴"};
-  return "← 返回" + (names[origin] || "报告");
-}
-function goBack(){
-  const prev = viewStack.length ? viewStack.pop() : "report";
-  show(prev);
-}
+/* 图鉴导航：固定两级层级，返回路径唯一，绝不会在两页之间反复跳
+   报告 → 标签图鉴 → 角色图鉴；角色图鉴的「返回」固定回标签图鉴，
+   标签图鉴的「返回」固定回报告。 */
+function goTagBack(){ show("report"); }
+function goDetailBack(){ show("tagview"); }
 
 /* 收集全库标签及每个标签下的角色 */
 function charsWithTag(tag){
   return CHARS.filter(c=>c.tags.indexOf(tag) !== -1);
 }
 function openTag(tag){
-  const origin = currentView();
-  viewStack.push(origin);
-  document.getElementById("tagBack").textContent = backText(origin);
   const list = charsWithTag(tag);
   document.getElementById("tagViewTitle").innerHTML = '标签 · <em># '+esc(tag)+'</em>';
   document.getElementById("tagViewSub").textContent = "共有 "+list.length+" 位角色带有此标签";
@@ -1049,9 +1036,6 @@ function openTag(tag){
   show("tagview");
 }
 function openDetail(name){
-  const origin = currentView();
-  viewStack.push(origin);
-  document.getElementById("detailBack").textContent = backText(origin);
   const c = CHARS.find(x=>x.n === name);
   if(!c) return;
   document.getElementById("dPortrait").src = PORTRAITS[c.n] || "";
@@ -1075,8 +1059,8 @@ document.addEventListener("click",e=>{
   openTag(t);
 });
 
-document.getElementById("tagBack").onclick = goBack;
-document.getElementById("detailBack").onclick = goBack;
+document.getElementById("tagBack").onclick = goTagBack;
+document.getElementById("detailBack").onclick = goDetailBack;
 </script>
 </body>
 </html>
